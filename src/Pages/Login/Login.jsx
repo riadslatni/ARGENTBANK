@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { loginStart, loginSuccess, loginFailure } from "../../redux/userSlice";
+import { loginUser } from "../../redux/authentification/authSlice";
 import { useNavigate } from "react-router-dom";
 import Header from "../../components/Header/Header";
 import Footer from "../../components/Footer/Footer";
@@ -12,37 +12,16 @@ export default function Login() {
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
-
-  const { loading, error } = useSelector((state) => state.user);
+  const { loading, error } = useSelector((state) => state.auth);
 
   const handleLogin = async (e) => {
-    e.preventDefault(); 
+    e.preventDefault();
 
-    dispatch(loginStart());
+    const result = await dispatch(loginUser({ email, password }));
 
-    try {
-      const response = await fetch("http://localhost:3001/api/v1/user/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
+    if (loginUser.rejected.match(result)) return;
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        dispatch(loginFailure(data.message));
-        return;
-      }
-
-      
-      dispatch(loginSuccess({ token: data.body.token }));
-
-    
-      navigate("/user");
-
-    } catch (err) {
-      dispatch(loginFailure("Erreur serveur"));
-    }
+    if (loginUser.fulfilled.match(result)) navigate("/user");
   };
 
   return (

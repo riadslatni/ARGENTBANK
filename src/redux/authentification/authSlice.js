@@ -1,8 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 
-/* =======================================================
-   🔐 LOGIN (POST /login)
-======================================================= */
+
 export const loginUser = createAsyncThunk(
   "auth/loginUser",
   async ({ email, password }, thunkAPI) => {
@@ -19,16 +17,14 @@ export const loginUser = createAsyncThunk(
         return thunkAPI.rejectWithValue(data.message);
       }
 
-      return data.body.token; // ⬅️ On retourne le token uniquement
+      return data.body.token; 
     } catch (error) {
       return thunkAPI.rejectWithValue(error.message);
     }
   }
 );
 
-/* =======================================================
-   👤 GET PROFILE (POST /profile)
-======================================================= */
+
 export const getUserProfile = createAsyncThunk(
   "auth/getUserProfile",
   async (_, thunkAPI) => {
@@ -48,16 +44,14 @@ export const getUserProfile = createAsyncThunk(
         return thunkAPI.rejectWithValue(data.message);
       }
 
-      return data.body; // contient : email, firstName, lastName, userName
+      return data.body; 
     } catch (error) {
       return thunkAPI.rejectWithValue(error.message);
     }
   }
 );
 
-/* =======================================================
-   ✏️ UPDATE USERNAME (PUT /profile)
-======================================================= */
+
 export const updateUserName = createAsyncThunk(
   "auth/updateUserName",
   async (newUserName, thunkAPI) => {
@@ -80,9 +74,7 @@ export const updateUserName = createAsyncThunk(
 );
 
 
-/* =======================================================
-   🧩 SLICE
-======================================================= */
+
 const authSlice = createSlice({
   name: "auth",
   initialState: {
@@ -100,7 +92,7 @@ const authSlice = createSlice({
   },
 
   extraReducers: (builder) => {
-    /* LOGIN */
+   
     builder
       .addCase(loginUser.pending, (state) => {
         state.loading = true;
@@ -115,12 +107,12 @@ const authSlice = createSlice({
         state.error = action.payload;
       });
 
-    /* GET PROFILE */
+  
     builder.addCase(getUserProfile.fulfilled, (state, action) => {
       state.user = action.payload;
     });
 
-    /* UPDATE USERNAME */
+   
     builder.addCase(updateUserName.fulfilled, (state, action) => {
       state.user = action.payload;
     });

@@ -16,7 +16,7 @@ export default function User() {
   const [isEditing, setIsEditing] = useState(false);
   const [newUserName, setNewUserName] = useState("");
 
-  // Charger profil quand token existe
+ 
   useEffect(() => {
     if (token) dispatch(getUserProfile());
   }, [dispatch, token]);
@@ -38,7 +38,7 @@ export default function User() {
 
   return (
     <div>
-      {/* NAVIGATION */}
+      {}
       <nav className="main-nav">
         <a className="main-nav-logo" href="/">
           <img className="main-nav-logo-image" src={argentBankLogo} alt="Argent Bank Logo" />
@@ -54,7 +54,7 @@ export default function User() {
           <button
             className="main-nav-item"
             onClick={handleLogout}
-            style={{ background: "none", border: "none", color: "white", cursor: "pointer" }}
+            style={{ background: "none", border: "none", color: "", cursor: "pointer" }}
           >
             <i className="fa fa-sign-out"></i>
             Sign Out
@@ -62,7 +62,7 @@ export default function User() {
         </div>
       </nav>
 
-      {/* MAIN */}
+      {}
       <main className="main bg-dark">
         {isEditing ? (
           <div className="edit-form">
@@ -118,7 +118,7 @@ export default function User() {
 
         <h2 className="sr-only">Accounts</h2>
 
-        {/* Comptes bancaires */}
+        {}
         <section className="account">
           <div className="account-content-wrapper">
             <h3 className="account-title">Argent Bank Checking (x8349)</h3>

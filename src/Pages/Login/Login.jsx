@@ -9,19 +9,22 @@ import "./Login.css";
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
+
   const { loading, error } = useSelector((state) => state.auth);
 
   const handleLogin = async (e) => {
     e.preventDefault();
 
-    const result = await dispatch(loginUser({ email, password }));
+   
+    const result = await dispatch(loginUser({ email, password, rememberMe }));
 
-    if (loginUser.rejected.match(result)) return;
-
-    if (loginUser.fulfilled.match(result)) navigate("/user");
+    if (loginUser.fulfilled.match(result)) {
+      navigate("/user");
+    }
   };
 
   return (
@@ -33,26 +36,35 @@ export default function Login() {
         <h1>Sign In</h1>
 
         <form onSubmit={handleLogin}>
+
           <div className="input-wrapper">
-            <label htmlFor="username">Email</label>
+            <label>Email</label>
             <input
               type="email"
-              id="username"
-              onChange={(e) => setEmail(e.target.value)}
-              value={email}
               required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
             />
           </div>
 
           <div className="input-wrapper">
-            <label htmlFor="password">Password</label>
+            <label>Password</label>
             <input
               type="password"
-              id="password"
-              onChange={(e) => setPassword(e.target.value)}
-              value={password}
               required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
             />
+          </div>
+
+          {}
+          <div className="input-remember">
+            <input
+              type="checkbox"
+              checked={rememberMe}
+              onChange={() => setRememberMe(!rememberMe)}
+            />
+            <label>Remember me</label>
           </div>
 
           {error && <p style={{ color: "red" }}>{error}</p>}
@@ -60,6 +72,7 @@ export default function Login() {
           <button className="sign-in-button" disabled={loading}>
             {loading ? "Loading..." : "Sign In"}
           </button>
+
         </form>
       </section>
 

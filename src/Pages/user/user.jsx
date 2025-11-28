@@ -8,9 +8,11 @@ import {
   updateUserName,
   logout,
 } from "../../redux/authentification/authSlice";
+import { useNavigate } from "react-router-dom";
 
 export default function User() {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { user, token } = useSelector((state) => state.auth);
 
   const [isEditing, setIsEditing] = useState(false);
@@ -18,20 +20,23 @@ export default function User() {
 
  
   useEffect(() => {
-    if (token) dispatch(getUserProfile());
-  }, [dispatch, token]);
+    if (!token) navigate("/login");
+    else dispatch(getUserProfile());
+  }, [token, dispatch, navigate]);
+
 
   const handleSave = async () => {
     if (!newUserName.trim()) return;
 
     await dispatch(updateUserName(newUserName));
-    await dispatch(getUserProfile());
+    await dispatch(getUserProfile()); 
     setIsEditing(false);
   };
 
+ 
   const handleLogout = () => {
     dispatch(logout());
-    window.location.href = "/";
+    navigate("/login");
   };
 
   if (!user) return <p>Chargement des données utilisateur...</p>;
@@ -54,7 +59,7 @@ export default function User() {
           <button
             className="main-nav-item"
             onClick={handleLogout}
-            style={{ background: "none", border: "none", color: "", cursor: "pointer" }}
+            style={{ background: "none", border: "none", cursor: "pointer", color:"white" }}
           >
             <i className="fa fa-sign-out"></i>
             Sign Out
@@ -70,13 +75,12 @@ export default function User() {
 
             <form onSubmit={(e) => { e.preventDefault(); handleSave(); }}>
               <div className="input-wrapper">
-                <label>User name:</label>
-                <input
-                  type="text"
-                  value={newUserName}
-                  onChange={(e) => setNewUserName(e.target.value)}
-                  required
-                />
+              <label>User name:</label>
+              <input
+                type="text"
+                value={newUserName}
+                onChange={(e) => setNewUserName(e.target.value)}
+              />
               </div>
 
               <div className="input-wrapper">
@@ -91,9 +95,7 @@ export default function User() {
 
               <div className="edit-buttons">
                 <button type="submit">Save</button>
-                <button type="button" onClick={() => setIsEditing(false)}>
-                  Cancel
-                </button>
+                <button type="button" onClick={() => setIsEditing(false)}>Cancel</button>
               </div>
             </form>
           </div>
@@ -116,9 +118,9 @@ export default function User() {
           </div>
         )}
 
+        {}
         <h2 className="sr-only">Accounts</h2>
 
-        {}
         <section className="account">
           <div className="account-content-wrapper">
             <h3 className="account-title">Argent Bank Checking (x8349)</h3>
@@ -131,31 +133,31 @@ export default function User() {
         </section>
 
         <section className="account">
-          <div className="account-content-wrapper">
-            <h3 className="account-title">Argent Bank Savings (x6712)</h3>
-            <p className="account-amount">$10,928.42</p>
-            <p className="account-amount-description">Available Balance</p>
-          </div>
-          <div className="account-content-wrapper cta">
-            <button className="transaction-button">View transactions</button>
-          </div>
-        </section>
+        <div className="account-content-wrapper">
+          <h3 className="account-title">Argent Bank Savings (x6712)</h3>
+          <p className="account-amount">$10,928.42</p>
+          <p className="account-amount-description">Available Balance</p>
+        </div>
+        <div className="account-content-wrapper cta">
+          <button className="transaction-button">View transactions</button>
+        </div>
+      </section>
 
-        <section className="account">
-          <div className="account-content-wrapper">
-            <h3 className="account-title">Argent Bank Credit Card (x8349)</h3>
-            <p className="account-amount">$184.30</p>
-            <p className="account-amount-description">Current Balance</p>
-          </div>
-          <div className="account-content-wrapper cta">
-            <button className="transaction-button">View transactions</button>
-          </div>
-        </section>
-      </main>
+      <section className="account">
+        <div className="account-content-wrapper">
+          <h3 className="account-title">Argent Bank Credit Card (x8349)</h3>
+          <p className="account-amount">$184.30</p>
+          <p className="account-amount-description">Current Balance</p>
+        </div>
+        <div className="account-content-wrapper cta">
+          <button className="transaction-button">View transactions</button>
+        </div>
+      </section>
+    </main>
 
-      <footer className="footer">
-        <p className="footer-text">Copyright 2020 Argent Bank</p>
-      </footer>
-    </div>
+    <footer className="footer">
+      <p className="footer-text">Copyright 2020 Argent Bank</p>
+    </footer>
+  </div>
   );
 }

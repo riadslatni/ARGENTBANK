@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { loginStart, loginSuccess, loginFailure } from "../../redux/userSlice";
+import { loginUser } from "../../redux/authentification/authSlice";
 import { useNavigate } from "react-router-dom";
 import Header from "../../components/Header/Header";
 import Footer from "../../components/Footer/Footer";
@@ -9,39 +9,21 @@ import "./Login.css";
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const { loading, error } = useSelector((state) => state.user);
+  const { loading, error } = useSelector((state) => state.auth);
 
   const handleLogin = async (e) => {
-    e.preventDefault(); 
+    e.preventDefault();
 
-    dispatch(loginStart());
+   
+    const result = await dispatch(loginUser({ email, password, rememberMe }));
 
-    try {
-      const response = await fetch("http://localhost:3001/api/v1/user/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        dispatch(loginFailure(data.message));
-        return;
-      }
-
-      
-      dispatch(loginSuccess({ token: data.body.token }));
-
-    
+    if (loginUser.fulfilled.match(result)) {
       navigate("/user");
-
-    } catch (err) {
-      dispatch(loginFailure("Erreur serveur"));
     }
   };
 
@@ -54,26 +36,35 @@ export default function Login() {
         <h1>Sign In</h1>
 
         <form onSubmit={handleLogin}>
+
           <div className="input-wrapper">
-            <label htmlFor="username">Email</label>
+            <label>Email</label>
             <input
               type="email"
-              id="username"
-              onChange={(e) => setEmail(e.target.value)}
-              value={email}
               required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
             />
           </div>
 
           <div className="input-wrapper">
-            <label htmlFor="password">Password</label>
+            <label>Password</label>
             <input
               type="password"
-              id="password"
-              onChange={(e) => setPassword(e.target.value)}
-              value={password}
               required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
             />
+          </div>
+
+          {}
+          <div className="input-remember">
+            <input
+              type="checkbox"
+              checked={rememberMe}
+              onChange={() => setRememberMe(!rememberMe)}
+            />
+            <label>Remember me</label>
           </div>
 
           {error && <p style={{ color: "red" }}>{error}</p>}
@@ -81,6 +72,7 @@ export default function Login() {
           <button className="sign-in-button" disabled={loading}>
             {loading ? "Loading..." : "Sign In"}
           </button>
+
         </form>
       </section>
 

@@ -1,79 +1,163 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import "./user.css";
+import argentBankLogo from "../../assets/argentBankLogo.webp";
+
+import { useDispatch, useSelector } from "react-redux";
+import {
+  getUserProfile,
+  updateUserName,
+  logout,
+} from "../../redux/authentification/authSlice";
+import { useNavigate } from "react-router-dom";
 
 export default function User() {
-return (
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { user, token } = useSelector((state) => state.auth);
+
+  const [isEditing, setIsEditing] = useState(false);
+  const [newUserName, setNewUserName] = useState("");
+
+ 
+  useEffect(() => {
+    if (!token) navigate("/login");
+    else dispatch(getUserProfile());
+  }, [token, dispatch, navigate]);
 
 
+  const handleSave = async () => {
+    if (!newUserName.trim()) return;
 
+    await dispatch(updateUserName(newUserName));
+    await dispatch(getUserProfile()); 
+    setIsEditing(false);
+  };
 
+ 
+  const handleLogout = () => {
+    dispatch(logout());
+    navigate("/login");
+  };
 
+  if (!user) return <p>Chargement des données utilisateur...</p>;
 
-
-
-
- <main>   
-    <nav class="main-nav">
-      <a class="main-nav-logo-" href="./index.html">
-        <img
-          class="main-nav-logo-image"
-          src="./img/argentBankLogo.webp"
-          alt="Argent Bank Logo"
-        />
-        <h1 class="sr-only">Argent Bank</h1>
-      </a>
-      <div>
-        <a class="main-nav-item" href="./user.html">
-          <i class="fa fa-user-circle"></i>
-          Tony
+  return (
+    <div>
+      {}
+      <nav className="main-nav">
+        <a className="main-nav-logo" href="/">
+          <img className="main-nav-logo-image" src={argentBankLogo} alt="Argent Bank Logo" />
+          <h1 className="sr-only">Argent Bank</h1>
         </a>
-        <a class="main-nav-item" href="./index.html">
-          <i class="fa fa-sign-out"></i>
-          Sign Out
-        </a>
-      </div>
-    </nav>
-    <main class="main bg-dark">
-      <div class="header">
-        <h1>Welcome back<br />Tony Jarvis!</h1>
-        <button class="edit-button">Edit Name</button>
-      </div>
-      <h2 class="sr-only">Accounts</h2>
-      <section class="account">
-        <div class="account-content-wrapper">
-          <h3 class="account-title">Argent Bank Checking (x8349)</h3>
-          <p class="account-amount">$2,082.79</p>
-          <p class="account-amount-description">Available Balance</p>
+
+        <div>
+          <a className="main-nav-item" href="/user">
+            <i className="fa fa-user-circle"></i>
+            {user.userName}
+          </a>
+
+          <button
+            className="main-nav-item"
+            onClick={handleLogout}
+            style={{ background: "none", border: "none", cursor: "pointer", color:"white" }}
+          >
+            <i className="fa fa-sign-out"></i>
+            Sign Out
+          </button>
         </div>
-        <div class="account-content-wrapper cta">
-          <button class="transaction-button">View transactions</button>
+      </nav>
+
+      {}
+      <main className="main bg-dark">
+        {isEditing ? (
+          <div className="edit-form">
+            <h1>Edit user info</h1>
+
+            <form onSubmit={(e) => { e.preventDefault(); handleSave(); }}>
+              <div className="input-wrapper">
+              <label>User name:</label>
+              <input
+                type="text"
+                value={newUserName}
+                onChange={(e) => setNewUserName(e.target.value)}
+              />
+              </div>
+
+              <div className="input-wrapper">
+                <label>First name:</label>
+                <input type="text" value={user.firstName} disabled />
+              </div>
+
+              <div className="input-wrapper">
+                <label>Last name:</label>
+                <input type="text" value={user.lastName} disabled />
+              </div>
+
+              <div className="edit-buttons">
+                <button type="submit">Save</button>
+                <button type="button" onClick={() => setIsEditing(false)}>Cancel</button>
+              </div>
+            </form>
+          </div>
+        ) : (
+          <div className="header">
+            <h1>
+              Welcome back<br />
+              {user.firstName} {user.lastName}!
+            </h1>
+
+            <button
+              className="edit-button"
+              onClick={() => {
+                setNewUserName(user.userName);
+                setIsEditing(true);
+              }}
+            >
+              Edit Name
+            </button>
+          </div>
+        )}
+
+        {}
+        <h2 className="sr-only">Accounts</h2>
+
+        <section className="account">
+          <div className="account-content-wrapper">
+            <h3 className="account-title">Argent Bank Checking (x8349)</h3>
+            <p className="account-amount">$2,082.79</p>
+            <p className="account-amount-description">Available Balance</p>
+          </div>
+          <div className="account-content-wrapper cta">
+            <button className="transaction-button">View transactions</button>
+          </div>
+        </section>
+
+        <section className="account">
+        <div className="account-content-wrapper">
+          <h3 className="account-title">Argent Bank Savings (x6712)</h3>
+          <p className="account-amount">$10,928.42</p>
+          <p className="account-amount-description">Available Balance</p>
+        </div>
+        <div className="account-content-wrapper cta">
+          <button className="transaction-button">View transactions</button>
         </div>
       </section>
-      <section class="account">
-        <div class="account-content-wrapper">
-          <h3 class="account-title">Argent Bank Savings (x6712)</h3>
-          <p class="account-amount">$10,928.42</p>
-          <p class="account-amount-description">Available Balance</p>
+
+      <section className="account">
+        <div className="account-content-wrapper">
+          <h3 className="account-title">Argent Bank Credit Card (x8349)</h3>
+          <p className="account-amount">$184.30</p>
+          <p className="account-amount-description">Current Balance</p>
         </div>
-        <div class="account-content-wrapper cta">
-          <button class="transaction-button">View transactions</button>
-        </div>
-      </section>
-      <section class="account">
-        <div class="account-content-wrapper">
-          <h3 class="account-title">Argent Bank Credit Card (x8349)</h3>
-          <p class="account-amount">$184.30</p>
-          <p class="account-amount-description">Current Balance</p>
-        </div>
-        <div class="account-content-wrapper cta">
-          <button class="transaction-button">View transactions</button>
+        <div className="account-content-wrapper cta">
+          <button className="transaction-button">View transactions</button>
         </div>
       </section>
     </main>
-    <footer class="footer">
-      <p class="footer-text">Copyright 2020 Argent Bank</p>
-    </footer>
-</main>
-);
-}
 
+    <footer className="footer">
+      <p className="footer-text">Copyright 2020 Argent Bank</p>
+    </footer>
+  </div>
+  );
+}
